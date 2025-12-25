@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # If bot exposed metrics (e.g., aiogram-prometheus), add here:
+  # - job_name: 'bot'
+  #   static_configs:
+  #     - targets: ['bot:8000']

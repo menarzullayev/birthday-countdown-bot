@@ -1,0 +1,15 @@
+aiogram>=3.0
+aiohttp
+python-dotenv
+supervisor
+aiosqlite
+timezonefinder
+pytz
+apscheduler
+pytest
+pytest-asyncio
+mypy
+ruff
+types-pytz
+openpyxl
+pandas

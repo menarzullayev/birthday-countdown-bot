@@ -1,0 +1,16 @@
+[Unit]
+Description=Birthday Countdown Telegram Bot
+After=network.target
+
+[Service]
+User=root
+# Change this to your working directory
+WorkingDirectory=/opt/birthday-bot
+# Path to python in venv
+ExecStart=/opt/birthday-bot/venv/bin/python main.py
+Restart=always
+RestartSec=5
+EnvironmentFile=/opt/birthday-bot/.env
+
+[Install]
+WantedBy=multi-user.target
