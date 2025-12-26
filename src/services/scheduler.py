@@ -47,8 +47,8 @@ async def check_birthdays(bot: Bot):
                     tz = pytz.timezone(tz_str)
                     now_local = datetime.now(tz)
                     
-                    # Ensure we only send once per day (at midnight hour)
-                    if now_local.hour != 0:
+                    # Ensure we only send once per day (at 12:00)
+                    if now_local.hour != 12:
                         continue
 
                     # 1. Check Birthday
