@@ -178,13 +178,28 @@ async def select_day(callback: types.CallbackQuery, callback_data: DateCallback,
 @router.callback_query(DateCallback.filter(F.action == "finish"))
 async def finish_add(callback: types.CallbackQuery, callback_data: DateCallback, state: FSMContext, i18n: Callable):
     data = await state.get_data()
-    name = data.get('name')
-    if not name:
-        await callback.answer(i18n("err_session"), show_alert=True)
-        return
-    await db.add_birthday(callback.message.chat.id, name, callback_data.day, callback_data.month, callback_data.year if callback_data.year != 0 else None)
-    await state.clear()
-    await callback.message.edit_text(i18n("added_success", name=name, day=callback_data.day, month=callback_data.month, year=callback_data.year if callback_data.year != 0 else "?"))
+    is_own = data.get('is_own_birthday', False)
+    
+    if is_own:
+        # Save Own Birthday
+        chat_id = callback.message.chat.id
+        day, month, year = callback_data.day, callback_data.month, callback_data.year
+        await db.set_own_birthday(chat_id, day, month, year if year != 0 else None)
+        await state.clear()
+        
+        # Confirmation message
+        date_str = f"{day}/{month}/{year if year != 0 else '????'}"
+        await callback.message.edit_text(i18n("my_birthday_set", day=day, month=month, year=year if year != 0 else "?"))
+    else:
+        # Standard Add Birthday
+        name = data.get('name')
+        if not name:
+            await callback.answer(i18n("err_session"), show_alert=True)
+            return
+        await db.add_birthday(callback.message.chat.id, name, callback_data.day, callback_data.month, callback_data.year if callback_data.year != 0 else None)
+        await state.clear()
+        await callback.message.edit_text(i18n("added_success", name=name, day=callback_data.day, month=callback_data.month, year=callback_data.year if callback_data.year != 0 else "?"))
+    
     await callback.answer()
 
 @router.callback_query(DateCallback.filter(F.action.in_(["next_years", "prev_years"])))

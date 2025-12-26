@@ -16,7 +16,11 @@ class Database:
                     user_id INTEGER PRIMARY KEY,
                     username TEXT,
                     timezone TEXT DEFAULT 'Asia/Tashkent',
-                    language TEXT DEFAULT 'en'
+                    language TEXT DEFAULT 'en',
+                    notifications_enabled INTEGER DEFAULT 1,
+                    own_day INTEGER,
+                    own_month INTEGER,
+                    own_year INTEGER
                 )
             """)
             await db.execute("""
@@ -37,8 +41,8 @@ class Database:
     async def add_user(self, user_id: int, username: Optional[str] = None, timezone: Optional[str] = None):
         async with aiosqlite.connect(self.db_path) as db:
             await db.execute("""
-                INSERT INTO users (user_id, username, timezone) 
-                VALUES (?, ?, ?)
+                INSERT INTO users (user_id, username, timezone, notifications_enabled) 
+                VALUES (?, ?, ?, 1)
                 ON CONFLICT(user_id) DO UPDATE SET 
                     username=excluded.username,
                     timezone=COALESCE(excluded.timezone, users.timezone)
@@ -110,6 +114,30 @@ class Database:
                 ON CONFLICT(user_id) DO UPDATE SET language=excluded.language
             """, (user_id, language))
             await db.commit()
+
+    async def set_notifications(self, user_id: int, enabled: bool):
+        async with aiosqlite.connect(self.db_path) as db:
+            await db.execute("UPDATE users SET notifications_enabled = ? WHERE user_id = ?", (1 if enabled else 0, user_id))
+            await db.commit()
+
+    async def get_notification_status(self, user_id: int) -> bool:
+        async with aiosqlite.connect(self.db_path) as db:
+            async with db.execute("SELECT notifications_enabled FROM users WHERE user_id = ?", (user_id,)) as cursor:
+                res = await cursor.fetchone()
+                return bool(res[0]) if res else True
+
+    async def set_own_birthday(self, user_id: int, day: int, month: int, year: Optional[int]):
+        async with aiosqlite.connect(self.db_path) as db:
+            await db.execute("""
+                UPDATE users SET own_day = ?, own_month = ?, own_year = ? WHERE user_id = ?
+            """, (day, month, year, user_id))
+            await db.commit()
+
+    async def get_own_birthday(self, user_id: int):
+        async with aiosqlite.connect(self.db_path) as db:
+            db.row_factory = aiosqlite.Row
+            async with db.execute("SELECT own_day, own_month, own_year FROM users WHERE user_id = ?", (user_id,)) as cursor:
+                return await cursor.fetchone()
 
     async def get_all_birthdays(self):
         """Fetch ALL birthdays for scheduler checks"""

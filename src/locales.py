@@ -82,7 +82,17 @@ MESSAGES = {
         "timezone_manual_prompt": "🌍 **Timezone Settings**\n\nTo ensure I send notifications at the right time, I need to know your location.\nPlease click the button below to share your location.",
         "timezone_error": "❌ Could not determine timezone from this location. Please try again.",
         "daily_report_header": "📅 **Daily Birthday Report**",
-        "upcoming_section": "🔔 **Upcoming Reminders:**"
+        "upcoming_section": "🔔 **Upcoming Reminders:**",
+        
+        # Notifications & My Birthday
+        "btn_notifications_on": "🔔 Turn On Notifications",
+        "btn_notifications_off": "🔕 Turn Off Notifications",
+        "notifications_enabled_msg": "✅ **Notifications Enabled!**\nYou will now receive daily updates.",
+        "notifications_disabled_msg": "🔕 **Notifications Disabled!**\nYou will no longer receive daily updates.",
+        "btn_my_birthday": "🎂 My Birthday",
+        "my_birthday_prompt": "🎂 **When is your birthday?**\n\nPlease select your birth year:",
+        "my_birthday_set": "✅ **Awesome!**\nYour birthday is set to **{day}/{month}/{year}**.",
+        "my_birthday_stat": "🎂 **Your Birthday Stats:**\n\n🗓 Date: **{date}**\n⏳ **{days}** days until your birthday!\n🔙 It was **{ago}** days ago."
     },
     "uz": {
         "welcome": "👋 **Salom! Men Tug'ilgan kun botiman.**\n\nTug'ilgan kunlarni eslab qolishda yordam beraman.\nDavom etish uchun tilni tanlang.",
@@ -166,7 +176,17 @@ MESSAGES = {
         "timezone_manual_prompt": "🌍 **Vaqt mintaqasi**\n\nTabriklarni o'z vaqtida yuborishim uchun lokatsiyangiz kerak.\nIltimos, pastdagi tugmani bosing.",
         "timezone_error": "❌ Lokatsiyadan vaqt mintaqasini aniqlab bo'lmadi. Qaytadan urinib ko'ring.",
         "daily_report_header": "📅 **Kunlik tug'ilgan kunlar hisoboti**",
-        "upcoming_section": "🔔 **Yaqinlashayotgan eslatmalar:**"
+        "upcoming_section": "🔔 **Yaqinlashayotgan eslatmalar:**",
+
+        # Notifications & My Birthday
+        "btn_notifications_on": "🔔 Eslatmalarni yoqish",
+        "btn_notifications_off": "🔕 Eslatmalarni o'chirish",
+        "notifications_enabled_msg": "✅ **Eslatmalar yoqildi!**\nEndi har kuni xabar olasiz.",
+        "notifications_disabled_msg": "🔕 **Eslatmalar o'chirildi!**\nEndi bezovta qilinmaysiz.",
+        "btn_my_birthday": "🎂 Mening tug'ilgan kunim",
+        "my_birthday_prompt": "🎂 **Tug'ilgan kuningiz qachon?**\n\nIltimos, tug'ilgan yilingizni tanlang:",
+        "my_birthday_set": "✅ **Ajoyib!**\nSizning tug'ilgan kuningiz: **{day}/{month}/{year}**.",
+        "my_birthday_stat": "🎂 **Sizning statiskikangiz:**\n\n🗓 Sana: **{date}**\n⏳ Tug'ilgan kuningizga **{days}** kun qoldi!\n🔙 Oxirgisi **{ago}** kun oldin edi."
     },
     "ru": {
         "welcome": "👋 **Привет! Я бот для Дней Рождения.**\n\nЯ помогу не забыть о важных датах.\nПожалуйста, выберите язык.",
@@ -250,7 +270,17 @@ MESSAGES = {
         "timezone_manual_prompt": "🌍 **Часовой пояс**\n\nЧтобы сообщения приходили вовремя, нам нужна ваша локация.\nНажмите кнопку ниже.",
         "timezone_error": "❌ Не удалось определить часовой пояс. Попробуйте снова.",
         "daily_report_header": "📅 **Ежедневный отчет о днях рождения**",
-        "upcoming_section": "🔔 **Предстоящие напоминания:**"
+        "upcoming_section": "🔔 **Предстоящие напоминания:**",
+
+        # Notifications & My Birthday
+        "btn_notifications_on": "🔔 Включить уведомления",
+        "btn_notifications_off": "🔕 Выключить уведомления",
+        "notifications_enabled_msg": "✅ **Уведомления включены!**\nТеперь вы будете получать ежедневные обновления.",
+        "notifications_disabled_msg": "🔕 **Уведомления выключены!**\nВы больше не будете получать сообщения.",
+        "btn_my_birthday": "🎂 Мой день рождения",
+        "my_birthday_prompt": "🎂 **Когда ваш день рождения?**\n\nПожалуйста, выберите год рождения:",
+        "my_birthday_set": "✅ **Отлично!**\nВаш день рождения: **{day}/{month}/{year}**.",
+        "my_birthday_stat": "🎂 **Ваша статистика:**\n\n🗓 Дата: **{date}**\n⏳ До дня рождения осталось **{days}** дн.!\n🔙 Прошло **{ago}** дн."
     },
     "uz_cyrl": {
         "welcome": "👋 **Салом! Мен Туғилган кун ботиман.**\n\nТуғилган кунларни эслаб қолишда ёрдам бераман.\nДавом etish uchun tilni tanlang.",
@@ -334,6 +364,16 @@ MESSAGES = {
         "timezone_manual_prompt": "🌍 **Вақт минтақаси**\n\nТабрикларни ўз вақтида юборишим учун локациянгиз керак.\nИлтимос, пастдаги тугмани босинг.",
         "timezone_error": "❌ Локациядан вақт минтақасини аниқлаб бўлмади. Қайтадан уриниб кўринг.",
         "daily_report_header": "📅 **Кунлик туғилган кунлар ҳисоботи**",
-        "upcoming_section": "🔔 **Яқинлашаётган еслатмалар:**"
+        "upcoming_section": "🔔 **Яқинлашаётган еслатмалар:**",
+
+        # Notifications & My Birthday
+        "btn_notifications_on": "🔔 Эслатмаларни ёқиш",
+        "btn_notifications_off": "🔕 Эслатмаларни ўчириш",
+        "notifications_enabled_msg": "✅ **Эслатмалар ёқилди!**\nЭнди ҳар куни хабар оласиз.",
+        "notifications_disabled_msg": "🔕 **Эслатмалар ўчирилди!**\nЭнди безовта қилинмайсиз.",
+        "btn_my_birthday": "🎂 Менинг туғилган куним",
+        "my_birthday_prompt": "🎂 **Туғилган кунингиз қачон?**\n\nИлтимос, туғилган йилингизни танланг:",
+        "my_birthday_set": "✅ **Ажойиб!**\nСизнинг туғилган кунингиз: **{day}/{month}/{year}**.",
+        "my_birthday_stat": "🎂 **Сизнинг статитескангиз:**\n\n🗓 Сана: **{date}**\n⏳ Туғилган кунингизга **{days}** кун қолди!\n🔙 Охиргиси **{ago}** кун олдин эди."
     }
 }

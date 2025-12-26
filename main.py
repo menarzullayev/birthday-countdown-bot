@@ -6,7 +6,7 @@ from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_applicati
 
 from src.bot import bot, dp
 from src.config import config
-from src.handlers import basic, countdown, settings, impexp, milestones, manage, admin, navigation
+from src.handlers import basic, countdown, settings, impexp, milestones, manage, admin, navigation, my_birthday
 from src.services.database import db
 from src.services.database import db
 from src.services.scheduler import start_scheduler
@@ -63,6 +63,7 @@ async def main():
     # Register routers - ORDER MATTERS for priority!
     dp.include_router(manage.router)
     dp.include_router(navigation.router)
+    dp.include_router(my_birthday.router)
     dp.include_router(basic.router)
     dp.include_router(admin.router)
     dp.include_router(settings.router)

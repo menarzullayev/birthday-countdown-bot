@@ -71,3 +71,24 @@ async def handle_location(message: types.Message, i18n: Callable):
             i18n("timezone_error"),
             reply_markup=ReplyKeyboardRemove()
         )
+        )
+    else:
+        await message.answer(
+            i18n("timezone_error"),
+            reply_markup=ReplyKeyboardRemove()
+        )
+
+# Notification Toggle
+@router.message(F.text.in_(["🔔 Turn On Notifications", "🔕 Turn Off Notifications", 
+                            "🔔 Eslatmalarni yoqish", "🔕 Eslatmalarni o'chirish",
+                            "🔔 Включить уведомления", "🔕 Выключить уведомления",
+                            "🔔 Эслатмаларни ёқиш", "🔕 Эслатмаларни ўчириш"]))
+async def toggle_notifications(message: types.Message, i18n: Callable):
+    user_id = message.chat.id
+    current_status = await db.get_notification_status(user_id)
+    new_status = not current_status
+    
+    await db.set_notifications(user_id, new_status)
+    
+    msg_key = "notifications_enabled_msg" if new_status else "notifications_disabled_msg"
+    await message.answer(i18n(msg_key))

@@ -25,7 +25,7 @@ async def check_birthdays(bot: Bot):
         
         # 1. Fetch all birthdays joined with user info
         async with conn.execute("""
-            SELECT b.user_id, b.name, b.day, b.month, b.year, u.timezone, u.language 
+            SELECT b.user_id, b.name, b.day, b.month, b.year, u.timezone, u.language, u.notifications_enabled 
             FROM birthdays b
             JOIN users u ON b.user_id = u.user_id
         """) as cursor:
@@ -35,6 +35,13 @@ async def check_birthdays(bot: Bot):
         users_data = {}
         for row in rows:
             uid = row['user_id']
+            # Default to 1 (True) if NULL not handled by schema default yet
+            notif = row['notifications_enabled']
+            if notif is None: notif = 1
+            
+            if not notif:
+                continue
+
             if uid not in users_data:
                 users_data[uid] = {
                     'tz': row['timezone'] or "Asia/Tashkent",
