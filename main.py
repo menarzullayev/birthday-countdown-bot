@@ -60,10 +60,10 @@ async def main():
     dp.message.middleware(i18n)
     dp.callback_query.middleware(i18n)
 
-    # Register routers
-    dp.include_router(basic.router)
-    dp.include_router(navigation.router)
+    # Register routers - ORDER MATTERS for priority!
     dp.include_router(manage.router)
+    dp.include_router(navigation.router)
+    dp.include_router(basic.router)
     dp.include_router(admin.router)
     dp.include_router(settings.router)
     dp.include_router(impexp.router)
