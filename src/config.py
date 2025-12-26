@@ -14,7 +14,7 @@ class Config:
     WEBHOOK_HOST = os.getenv("WEBHOOK_HOST")
     WEBHOOK_PATH = os.getenv("WEBHOOK_PATH", "/webhook/main")
     WEB_SERVER_HOST = os.getenv("WEB_SERVER_HOST", "127.0.0.1")
-    WEB_SERVER_PORT = int(os.getenv("WEB_SERVER_PORT", 8000))
+    WEB_SERVER_PORT = int(os.getenv("WEB_SERVER_PORT", 8010))
 
     # AI Settings
     ENABLE_AI_WISHES = os.getenv("ENABLE_AI_WISHES", "False").lower() == "true"
