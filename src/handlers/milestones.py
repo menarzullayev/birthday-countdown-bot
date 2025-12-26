@@ -34,26 +34,23 @@ async def cmd_milestones(message: types.Message, i18n: Callable):
                 callback_data=MilestoneSelectCallback(user_id=message.chat.id, b_id=b['id'])
             )
             
-    if not builder.buttons:  # Might happen if all birthdays rely on null year? (If we allowed that)
-        # But for now let's assume valid year is required for milestones.
-        await message.answer("⚠ Milestones require birth year to be set. Please check your list.")
+    if not builder.buttons:
+        await message.answer(i18n("error_milestone_year"))
         return
 
     builder.adjust(1)
+    # Add Cancel Button
+    builder.row(InlineKeyboardButton(text=i18n("btn_cancel"), callback_data="cancel_operation"))
+    
     await message.answer(i18n("milestone_select"), reply_markup=builder.as_markup())
 
 @router.callback_query(MilestoneSelectCallback.filter())
 async def milestone_selected(callback: types.CallbackQuery, callback_data: MilestoneSelectCallback, i18n: Callable):
-    # 1. Get Details
-    # We need to fetch birthday details (name, day, month, year) from DB by ID?
-    # db.get_user_birthdays returns list. We can iterate or add get_birthday_by_id.
-    # For MVP, let's just fetch all and filter.
-    
     birthdays = await db.get_user_birthdays(callback.message.chat.id)
     target = next((b for b in birthdays if b['id'] == callback_data.b_id), None)
     
     if not target:
-        await callback.answer("Not found", show_alert=True)
+        await callback.answer(i18n("not_found"), show_alert=True)
         return
 
     # 2. Calculate
@@ -69,12 +66,8 @@ async def milestone_selected(callback: types.CallbackQuery, callback_data: Miles
         text += i18n("milestone_empty")
     else:
         for m in milestones:
-            # Format types decently
-            fancy_type = {
-                "days": "Days",
-                "weeks": "Weeks",
-                "seconds": "Seconds"
-            }.get(m['type'], m['type'])
+            # Localize milestone type
+            fancy_type = i18n(f"milestone_type_{m['type']}")
             
             # Format large numbers
             val_str = f"{m['value']:,}"
@@ -86,3 +79,9 @@ async def milestone_selected(callback: types.CallbackQuery, callback_data: Miles
                          diff=m['diff_days'])
             
     await callback.message.edit_text(text)
+    await callback.answer()
+
+@router.callback_query(F.data == "cancel_operation")
+async def cancel_mlst(callback: types.CallbackQuery, i18n: Callable):
+    await callback.message.edit_text(i18n("cancelled"))
+    await callback.answer()

@@ -29,18 +29,20 @@ def get_years_keyboard(offset: int = 0, i18n = None) -> InlineKeyboardMarkup:
     # Navigation buttons
     nav_buttons = []
     # "Next" (older years) -> increase offset
+    older_text = i18n("btn_older") if i18n else "Older »"
     nav_buttons.append(
         InlineKeyboardButton(
-            text="Older »", 
+            text=older_text, 
             callback_data=DateCallback(action="next_years", year=offset + 25, month=0, day=0).pack()
         )
     )
     
     # "Prev" (newer years) -> decrease offset (only if offset > 0)
     if offset > 0:
+        newer_text = i18n("btn_newer") if i18n else "« Newer"
         nav_buttons.insert(0,
             InlineKeyboardButton(
-                text="« Newer", 
+                text=newer_text, 
                 callback_data=DateCallback(action="prev_years", year=max(0, offset - 25), month=0, day=0).pack()
             )
         )
@@ -61,15 +63,11 @@ def get_years_keyboard(offset: int = 0, i18n = None) -> InlineKeyboardMarkup:
 def get_months_keyboard(year: int, i18n = None) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     
-    months = [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-    ]
-    
-    for i, month_name in enumerate(months):
+    for month in range(1, 13):
+        month_label = i18n(f"month_{month}") if i18n else calendar.month_abbr[month]
         builder.button(
-            text=month_name,
-            callback_data=DateCallback(action="day", year=year, month=i+1, day=0)
+            text=month_label,
+            callback_data=DateCallback(action="day", year=year, month=month, day=0)
         )
         
     builder.adjust(3)

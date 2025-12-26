@@ -16,7 +16,6 @@ async def cmd_start(message: types.Message, i18n: Callable):
     
     if not lang:
         # First time user or no language set
-        # We might want to save user first?
         await db.add_user(chat_id, message.from_user.username if message.from_user else "Unknown")
         await message.answer(i18n("welcome"), reply_markup=get_language_keyboard())
     else:
@@ -32,7 +31,7 @@ async def cmd_start(message: types.Message, i18n: Callable):
         )
         
         kb = InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="📱 Open Mini App", web_app=WebAppInfo(url=config.webapp_url))]
+            [InlineKeyboardButton(text=i18n("btn_open_webapp"), web_app=WebAppInfo(url=config.webapp_url))]
         ])
         await message.answer(i18n("welcome"), reply_markup=kb)
         await message.answer(i18n("menu_main"), reply_markup=menu_kb)

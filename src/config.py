@@ -19,6 +19,7 @@ class Config:
     # AI Settings
     ENABLE_AI_WISHES = os.getenv("ENABLE_AI_WISHES", "False").lower() == "true"
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+    WEBAPP_URL = os.getenv("WEBAPP_URL")
 
     # Dev/Local Testing
     DEV_MODE = os.getenv("DEV_MODE", "False").lower() == "true"
@@ -35,7 +36,7 @@ class Config:
 
     @property
     def webapp_url(self):
-        # Mini App is served at the root of the domain
-        return self.WEBHOOK_HOST
+        # Prefer specific WEBAPP_URL, then fallback to WEBHOOK_HOST
+        return self.WEBAPP_URL or self.WEBHOOK_HOST
 
 config = Config()

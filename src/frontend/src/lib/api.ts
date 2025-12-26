@@ -1,6 +1,6 @@
 import WebApp from '@twa-dev/sdk'
 
-const API_BASE = "/api" // Relative path, assuming hosted on same origin or proxy
+const API_BASE = "/birthday-bot/api" // Relative path, assuming hosted on same origin or proxy
 
 export async function fetchAPI(endpoint: string, options: RequestInit = {}) {
     // Get Init Data from Telegram WebApp

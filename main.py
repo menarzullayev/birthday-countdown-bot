@@ -62,57 +62,35 @@ async def main():
 
     # Register routers
     dp.include_router(basic.router)
-    dp.include_router(navigation.router)  # Cancel, Home handlers
-    dp.include_router(manage.router)  # /list, /add, /delete
-    dp.include_router(admin.router)  # Admin commands
+    dp.include_router(navigation.router)
+    dp.include_router(manage.router)
+    dp.include_router(admin.router)
     dp.include_router(settings.router)
     dp.include_router(impexp.router)
     dp.include_router(milestones.router)
-    dp.include_router(countdown.router) # Generic state handlers last
+    dp.include_router(countdown.router)
     
+    # --- Setup Web App (Frontend & API) ---
+    app = web.Application(middlewares=[request_logger])
+    setup_routes(app)
+    
+    async def index_handler(request):
+        return web.FileResponse('src/frontend/dist/index.html')
+
+    try:
+        app.router.add_static('/assets', 'src/frontend/dist/assets')
+        app.router.add_get('/', index_handler)
+        app.router.add_get('/{tail:(?!api|webhook).*}', index_handler)
+        logger.info("✅ Frontend serving enabled")
+    except Exception as e:
+        logger.error(f"⚠️ Could not setup frontend serving: {e}")
+
     if config.BOT_MODE == "webhook":
         logger.info("Starting in WEBHOOK mode")
-        
-        # Webhook startup logic
         dp.startup.register(on_startup)
         
-        # Create web app
-        app = web.Application(middlewares=[request_logger])
-        
-        # Setup API Routes
-        setup_routes(app)
-        
-        # --- Serve Frontend (Mini App) ---
-        async def index_handler(request):
-            # Serve index.html for any unknown route (SPA fallback)
-            return web.FileResponse('src/frontend/dist/index.html')
-
-        try:
-            # Serve assets folder
-            app.router.add_static('/assets', 'src/frontend/dist/assets')
-            # Serve icons if any (favicon, etc) - optional, for now just assets
-            
-            # Catch-all for frontend routes (must be last)
-            # We must be careful not to capture /api or /webhook if they are not matched yet.
-            # aiohttp matches in order. 
-            app.router.add_get('/', index_handler)
-            app.router.add_get('/{tail:(?!api|webhook).*}', index_handler)
-            
-            logger.info("✅ Frontend serving enabled")
-        except Exception as e:
-            logger.error(f"⚠️ Could not setup frontend serving: {e}")
-            logger.warning("Did you run 'npm run build' in src/frontend?")
-        
-        # ---------------------------------
-        
-        webhook_requests_handler = SimpleRequestHandler(
-            dispatcher=dp,
-            bot=bot,
-        )
-        # Register webhook handler at the specified path
+        webhook_requests_handler = SimpleRequestHandler(dispatcher=dp, bot=bot)
         webhook_requests_handler.register(app, path=config.WEBHOOK_PATH)
-        
-        # Mount the app and start it
         setup_application(app, dp, bot=bot)
         
         runner = web.AppRunner(app)
@@ -121,20 +99,27 @@ async def main():
         
         logger.info(f"Webhook server running on {config.WEB_SERVER_HOST}:{config.WEB_SERVER_PORT}")
         await site.start()
-        
-        # Keep the app running indefinitely
         await asyncio.Event().wait()
         
     else:
         logger.info("Starting in POLLING mode")
-        # Polling startup logic
         await bot.delete_webhook(drop_pending_updates=True)
         
-        # In Polling Mode, we typically don't have the web server running for the API.
-        # But for Mini App dev locally, we might want it.
-        # Ideally, we should run `web.Application` separately in polling mode if we want API access.
-        # For now, let's keep it simple: API only works in Webhook Mode deployment.
+        # Start web server for Frontend/API even in Polling mode
+        runner = web.AppRunner(app)
+        await runner.setup()
+        site = web.TCPSite(runner, config.WEB_SERVER_HOST, config.WEB_SERVER_PORT)
         
+        logger.info(f"Frontend/API server running on {config.WEB_SERVER_HOST}:{config.WEB_SERVER_PORT}")
+        await site.start()
+        
+        # Set Menu Button and drop updates manually since on_startup isn't called by library in polling
+        if config.webapp_url:
+            logger.info(f"Setting Menu Button to {config.webapp_url}")
+            await bot.set_chat_menu_button(
+                menu_button=MenuButtonWebApp(text="📱 Mini App", web_app=WebAppInfo(url=config.webapp_url))
+            )
+
         await dp.start_polling(bot)
 
 if __name__ == "__main__":

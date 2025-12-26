@@ -1,5 +1,5 @@
 from aiogram import Router, F, types
-from aiogram.filters import Command
+from aiogram.filters import Command, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardRemove
 from typing import Callable
@@ -10,6 +10,40 @@ from src.states import AddBirthday
 from src.keyboards.datepicker import get_years_keyboard, get_months_keyboard, get_days_keyboard, DateCallback
 
 router = Router()
+
+# ==================== Keyboard Button Handlers ====================
+@router.message(F.text.in_(["➕ Qo'shish", "➕ Добавить", "➕ Add Birthday", "➕ Қўшиш"]), StateFilter("*"))
+async def btn_add(message: types.Message, state: FSMContext, i18n: Callable):
+    """Handle 'Add' button press"""
+    await state.clear()
+    await cmd_add_start(message, state, i18n)
+
+
+@router.message(F.text.in_(["📅 Ro'yxat", "📅 Список", "📅 List", "📅 Рўйхаat"]), StateFilter("*"))
+async def btn_list(message: types.Message, i18n: Callable, state: FSMContext):
+    """Handle 'List' button press"""
+    await state.clear()
+    await cmd_list(message, i18n)
+
+
+@router.message(F.text.in_(["🗑 O'chirish", "🗑 Удалить", "🗑 Delete", "🗑 Ўчириш"]), StateFilter("*"))
+async def btn_delete(message: types.Message, i18n: Callable, state: FSMContext):
+    """Handle 'Delete' button press"""
+    await state.clear()
+    await cmd_delete(message, i18n)
+
+
+@router.message(F.text.in_(["⚙️ Sozlamalar", "⚙️ Settings", "⚙️ Настройки", "⚙️ Созламалар"]), StateFilter("*"))
+async def btn_settings(message: types.Message, i18n: Callable, state: FSMContext):
+    """Handle 'Settings' button press"""
+    await state.clear()
+    from src.keyboards.language import get_language_keyboard
+    
+    await message.answer(
+        i18n("settings_menu"),
+        reply_markup=get_language_keyboard()
+    )
+
 
 # ==================== /list ====================
 @router.message(Command("list"))
@@ -74,7 +108,10 @@ async def cmd_list(message: types.Message, i18n: Callable):
 async def cmd_add_start(message: types.Message, state: FSMContext, i18n: Callable):
     """Start add birthday conversation"""
     await state.set_state(AddBirthday.name)
-    await message.answer(i18n("ask_name"), reply_markup=ReplyKeyboardRemove())
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=i18n("btn_cancel"), callback_data=DateCallback(action="cancel", year=0, month=0, day=0).pack())]
+    ])
+    await message.answer(i18n("ask_name"), reply_markup=kb)
 
 
 @router.message(AddBirthday.name)
@@ -91,7 +128,7 @@ async def process_name(message: types.Message, state: FSMContext, i18n: Callable
     
     await message.answer(
         i18n("ask_date", name=name),
-        reply_markup=get_years_keyboard()
+        reply_markup=get_years_keyboard(i18n=i18n)
     )
 
 
@@ -116,11 +153,10 @@ async def select_day(callback: types.CallbackQuery, callback_data: DateCallback,
     month = callback_data.month
     await state.update_data(month=month)
     
-    month_names_uz = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", 
-                      "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"]
+    month_name = i18n(f"month_full_{month}")
     
     await callback.message.edit_text(
-        i18n("select_day_prompt", year=year, month=month_names_uz[month-1]),
+        i18n("select_day_prompt", year=year, month=month_name),
         reply_markup=get_days_keyboard(year, month, i18n=i18n)
     )
     await callback.answer()
@@ -196,30 +232,6 @@ async def process_delete(callback: types.CallbackQuery, i18n: Callable):
         await callback.answer(f"❌ Xatolik: {e}", show_alert=True)
 
 
-# ==================== Keyboard Button Handlers ====================
-@router.message(F.text.in_(["➕ Qo'shish", "➕ Добавить", "➕ Add Birthday", "➕ Қўшиш"]))
-async def btn_add(message: types.Message, state: FSMContext, i18n: Callable):
-    """Handle 'Add' button press"""
-    await cmd_add_start(message, state, i18n)
-
-
-@router.message(F.text.in_(["📅 Ro'yxat", "📅 Список", "📅 List", "📅 Рўйхат"]))
-async def btn_list(message: types.Message, i18n: Callable):
-    """Handle 'List' button press"""
-    await cmd_list(message, i18n)
-
-
-@router.message(F.text.in_(["🗑 O'chirish", "🗑 Удалить", "🗑 Delete", "🗑 Ўчириш"]))
-async def btn_delete(message: types.Message, i18n: Callable):
-    """Handle 'Delete' button press"""
-    await cmd_delete(message, i18n)
-
-
-@router.message(F.text.in_(["⚙️ Sozlamalar", "⚙️ Settings", "⚙️ Настройки", "⚙️ Созламалар"]))
-async def btn_settings(message: types.Message, i18n: Callable):
-    """Handle 'Settings' button press - show options"""
-    from src.keyboards.language import get_language_keyboard
-    
     await message.answer(
         i18n("settings_menu"),
         reply_markup=get_language_keyboard()

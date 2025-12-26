@@ -22,7 +22,7 @@ function App() {
   }, [])
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/birthday-bot">
       <div className="min-h-screen bg-background text-foreground font-sans antialiased text-base">
         <Routes>
           <Route path="/" element={<Home />} />
