@@ -52,7 +52,7 @@ async def check_birthdays(bot: Bot):
                 now_local = datetime.now(tz)
                 
                 # Only send at 00:xx (Midnight)
-                if False: # TEMPORARY TEST
+                if now_local.hour != 0:
                     continue
                 
                 lang = data['lang']
