@@ -53,9 +53,11 @@ async def check_birthdays(bot: Bot):
 
                     # 1. Check Birthday
                     days_left = get_days_until_birthday(day, month, tz_str)
+                    print(f"DEBUG: Checking {name} ({day}/{month}), days_left={days_left}")
                     
                     # Logic: Notify if today (0), tomorrow (1), or in 3 days (3)
                     if days_left == 0:
+                        print(f"DEBUG: Match found for {name}! Sending today notification.")
                         # Try AI Wish first
                         wish = await ai_service.generate_wish(name, lang)
                         if wish:
