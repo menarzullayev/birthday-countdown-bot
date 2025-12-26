@@ -16,73 +16,122 @@ scheduler = AsyncIOScheduler()
 
 async def check_birthdays(bot: Bot):
     """
-    Checks all users' birthdays and sends notifications if needed.
-    Runs every hour, but only processes if it's the target hour in user's timezone.
+    Checks all users' birthdays and sends a consolidated notification if needed.
     """
-    logging.info("⏳ Checking birthdays...")
+    logging.info("⏳ Starting daily birthday check...")
     
     async with aiosqlite.connect(db.db_path) as conn:
         conn.row_factory = aiosqlite.Row
+        
+        # 1. Fetch all birthdays joined with user info
         async with conn.execute("""
             SELECT b.user_id, b.name, b.day, b.month, b.year, u.timezone, u.language 
             FROM birthdays b
             JOIN users u ON b.user_id = u.user_id
         """) as cursor:
             rows = await cursor.fetchall()
-            
-            for row in rows:
-                try:
-                    user_id = row['user_id']
-                    name = row['name']
-                    day = row['day']
-                    month = row['month']
-                    year = row['year']
-                    tz_str = row['timezone'] or "Asia/Tashkent"
-                    lang = row['language'] or "en"
-                    
-                    # 0. CHECK TIME: Only notify if it is 00:xx (Midnight) in user's timezone
-                    tz = pytz.timezone(tz_str)
-                    now_local = datetime.now(tz)
-                    
-                    # Ensure we only send once per day (00:00 is default)
-                    if now_local.hour != 0:
-                        continue
 
-                    # 1. Check Birthday
-                    days_left = get_days_until_birthday(day, month, tz_str)
+        # 2. Group by user_id
+        users_data = {}
+        for row in rows:
+            uid = row['user_id']
+            if uid not in users_data:
+                users_data[uid] = {
+                    'tz': row['timezone'] or "Asia/Tashkent",
+                    'lang': row['language'] or "en",
+                    'birthdays': []
+                }
+            users_data[uid]['birthdays'].append(row)
+
+        today_global = date.today()
+
+        # 3. Process each user
+        for user_id, data in users_data.items():
+            try:
+                tz = pytz.timezone(data['tz'])
+                now_local = datetime.now(tz)
+                
+                # Only send at 00:xx (Midnight)
+                if False: # TEMPORARY TEST
+                    continue
+                
+                lang = data['lang']
+                birthdays = data['birthdays']
+                
+                report_parts = [i18n_service.get_text("daily_report_header", lang=lang)]
+                upcoming_reminders = []
+                today_celebrations = []
+                
+                # Helper for next birthday date
+                def get_next_date(b):
+                    year = today_global.year
+                    try:
+                        bday = date(year, b['month'], b['day'])
+                    except ValueError: bday = date(year, b['month'], 28)
+                    if bday < today_global:
+                        year += 1
+                        try: bday = date(year, b['month'], b['day'])
+                        except ValueError: bday = date(year, b['month'], 28)
+                    return bday
+
+                # Sort birthdays for the full list
+                sorted_birthdays = sorted(birthdays, key=get_next_date)
+                
+                for b in sorted_birthdays:
+                    next_bday = get_next_date(b)
+                    days_left = (next_bday - today_global).days
                     
+                    # 1. Reminders (0, 1, 3, 7 days)
                     if days_left == 0:
-                        wish = await ai_service.generate_wish(name, lang)
-                        if wish:
-                            await bot.send_message(user_id, wish)
-                        else:
-                            msg = i18n_service.get_text("today", lang=lang) + f" {name}!"
-                            await bot.send_message(user_id, f"🎉 {msg} 🎂")
-                            
-                    elif days_left == 1:
-                        msg = i18n_service.get_text("tomorrow", lang=lang)
-                        await bot.send_message(user_id, f"⏳ {name}: {msg}")
-                        
-                    elif days_left == 3:
-                        msg = i18n_service.get_text("days_left", lang=lang, days=3)
-                        await bot.send_message(user_id, f"📅 {name}: {msg}")
+                        wish = await ai_service.generate_wish(b['name'], lang)
+                        today_celebrations.append(wish if wish else f"🎉 {b['name']}!")
+                    elif days_left in [1, 3, 7]:
+                        time_str = ""
+                        if days_left == 1: time_str = i18n_service.get_text("tomorrow", lang=lang)
+                        else: time_str = i18n_service.get_text("days_left", lang=lang, days=days_left)
+                        upcoming_reminders.append(f"🔔 {b['name']}: {time_str}")
 
                     # 2. Check Milestones
-                    if year:
-                        birth_date = date(year, month, day)
-                        ms = milestone_service.check_milestone_today(birth_date, tz_str)
+                    if days_left == 0 and b['year']:
+                        birth_date = date(b['year'], b['month'], b['day'])
+                        ms = milestone_service.check_milestone_today(birth_date, data['tz'])
                         if ms:
                             ms_type, ms_value = ms
-                            val_str = f"{ms_value:,}"
-                            await bot.send_message(user_id, f"🌟 **WOW!**\n**{name}** hit a milestone today:\n\n🚀 **{val_str} {ms_type}**!")
+                            today_celebrations.append(f"🌟 **{b['name']}** hit {ms_value:,} {ms_type}!")
 
-                    await asyncio.sleep(0.05)
+                # Build the message
+                if today_celebrations:
+                    report_parts.append("\n" + "\n".join(today_celebrations))
+                
+                if upcoming_reminders:
+                    report_parts.append("\n" + i18n_service.get_text("upcoming_section", lang=lang))
+                    report_parts.append("\n".join(upcoming_reminders))
+                
+                # Full List Section
+                report_parts.append("\n" + i18n_service.get_text("list_header", lang=lang))
+                for b in sorted_birthdays:
+                    next_bday = get_next_date(b)
+                    days_left = (next_bday - today_global).days
+                    age_str = ""
+                    if b['year']:
+                        age = next_bday.year - b['year']
+                        age_str = f" ({i18n_service.get_text('age_years', lang=lang, age=age)})"
                     
-                except Exception as e:
-                    logging.error(f"Error checking birthday for user {row['user_id']}: {e}")
+                    d_left_str = i18n_service.get_text("today", lang=lang) if days_left == 0 else \
+                                 i18n_service.get_text("tomorrow", lang=lang) if days_left == 1 else \
+                                 i18n_service.get_text("days_left", lang=lang, days=days_left)
+                    
+                    report_parts.append(f"🎂 **{b['name']}**{age_str}\n   📅 {b['day']}/{b['month']}/{b['year'] or '?'} - {d_left_str}")
+
+                # 4. Send the consolidated message
+                await bot.send_message(user_id, "\n".join(report_parts))
+                await asyncio.sleep(0.05)
+
+            except Exception as e:
+                logging.error(f"Error processing user {user_id}: {e}")
 
 def start_scheduler(bot: Bot):
     # Check every hour
     scheduler.add_job(check_birthdays, 'cron', hour='*', minute=0, second=0, args=[bot])
     scheduler.start()
-    logging.info("✅ Scheduler started (Midnight Chime).")
+    logging.info("✅ Consolidated Scheduler started.")

@@ -80,7 +80,9 @@ MESSAGES = {
         "not_found": "Not found",
         "btn_share_location": "📍 Share Location",
         "timezone_manual_prompt": "🌍 **Timezone Settings**\n\nTo ensure I send notifications at the right time, I need to know your location.\nPlease click the button below to share your location.",
-        "timezone_error": "❌ Could not determine timezone from this location. Please try again."
+        "timezone_error": "❌ Could not determine timezone from this location. Please try again.",
+        "daily_report_header": "📅 **Daily Birthday Report**",
+        "upcoming_section": "🔔 **Upcoming Reminders:**"
     },
     "uz": {
         "welcome": "👋 **Salom! Men Tug'ilgan kun botiman.**\n\nTug'ilgan kunlarni eslab qolishda yordam beraman.\nDavom etish uchun tilni tanlang.",
@@ -162,7 +164,9 @@ MESSAGES = {
         "not_found": "Topilmadi",
         "btn_share_location": "📍 Lokatsiyani yuborish",
         "timezone_manual_prompt": "🌍 **Vaqt mintaqasi**\n\nTabriklarni o'z vaqtida yuborishim uchun lokatsiyangiz kerak.\nIltimos, pastdagi tugmani bosing.",
-        "timezone_error": "❌ Lokatsiyadan vaqt mintaqasini aniqlab bo'lmadi. Qaytadan urinib ko'ring."
+        "timezone_error": "❌ Lokatsiyadan vaqt mintaqasini aniqlab bo'lmadi. Qaytadan urinib ko'ring.",
+        "daily_report_header": "📅 **Kunlik tug'ilgan kunlar hisoboti**",
+        "upcoming_section": "🔔 **Yaqinlashayotgan eslatmalar:**"
     },
     "ru": {
         "welcome": "👋 **Привет! Я бот для Дней Рождения.**\n\nЯ помогу не забыть о важных датах.\nПожалуйста, выберите язык.",
@@ -244,7 +248,9 @@ MESSAGES = {
         "not_found": "Не найдено",
         "btn_share_location": "📍 Отправить локацию",
         "timezone_manual_prompt": "🌍 **Часовой пояс**\n\nЧтобы сообщения приходили вовремя, нам нужна ваша локация.\nНажмите кнопку ниже.",
-        "timezone_error": "❌ Не удалось определить часовой пояс. Попробуйте снова."
+        "timezone_error": "❌ Не удалось определить часовой пояс. Попробуйте снова.",
+        "daily_report_header": "📅 **Ежедневный отчет о днях рождения**",
+        "upcoming_section": "🔔 **Предстоящие напоминания:**"
     },
     "uz_cyrl": {
         "welcome": "👋 **Салом! Мен Туғилган кун ботиман.**\n\nТуғилган кунларни эслаб қолишда ёрдам бераман.\nДавом etish uchun tilni tanlang.",
@@ -326,6 +332,8 @@ MESSAGES = {
         "not_found": "Топилмади",
         "btn_share_location": "📍 Локацияни юбориш",
         "timezone_manual_prompt": "🌍 **Вақт минтақаси**\n\nТабрикларни ўз вақтида юборишим учун локациянгиз керак.\nИлтимос, пастдаги тугмани босинг.",
-        "timezone_error": "❌ Локациядан вақт минтақасини аниқлаб бўлмади. Қайтадан уриниб кўринг."
+        "timezone_error": "❌ Локациядан вақт минтақасини аниқлаб бўлмади. Қайтадан уриниб кўринг.",
+        "daily_report_header": "📅 **Кунлик туғилган кунлар ҳисоботи**",
+        "upcoming_section": "🔔 **Яқинлашаётган еслатмалар:**"
     }
 }
