@@ -43,8 +43,9 @@ async def btn_delete_handler(message: types.Message, state: FSMContext, i18n: Ca
 @router.message(F.text.in_(get_btn_texts("btn_settings")), StateFilter("*"))
 async def btn_settings_handler(message: types.Message, state: FSMContext, i18n: Callable):
     await state.clear()
-    from src.keyboards.language import get_language_keyboard
-    await message.answer(i18n("settings_menu"), reply_markup=get_language_keyboard())
+    from src.handlers.settings import get_settings_keyboard
+    kb = await get_settings_keyboard(message.chat.id, i18n)
+    await message.answer(i18n("settings_menu"), reply_markup=kb)
 
 # ==================== /list ====================
 @router.message(Command("list"), StateFilter("*"))

@@ -71,12 +71,19 @@ async def handle_location(message: types.Message, i18n: Callable):
             i18n("timezone_error"),
             reply_markup=ReplyKeyboardRemove()
         )
-        )
-    else:
-        await message.answer(
-            i18n("timezone_error"),
-            reply_markup=ReplyKeyboardRemove()
-        )
+
+async def get_settings_keyboard(user_id: int, i18n: Callable) -> ReplyKeyboardMarkup:
+    notif_enabled = await db.get_notification_status(user_id)
+    notif_btn_text = i18n("btn_notifications_off") if notif_enabled else i18n("btn_notifications_on")
+    
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="/language"), KeyboardButton(text="/timezone")],
+            [KeyboardButton(text=notif_btn_text)],
+            [KeyboardButton(text=i18n("btn_home"))]
+        ],
+        resize_keyboard=True
+    )
 
 # Notification Toggle
 @router.message(F.text.in_(["🔔 Turn On Notifications", "🔕 Turn Off Notifications", 
@@ -91,4 +98,7 @@ async def toggle_notifications(message: types.Message, i18n: Callable):
     await db.set_notifications(user_id, new_status)
     
     msg_key = "notifications_enabled_msg" if new_status else "notifications_disabled_msg"
-    await message.answer(i18n(msg_key))
+    
+    # Update keyboard to show new state
+    new_kb = await get_settings_keyboard(user_id, i18n)
+    await message.answer(i18n(msg_key), reply_markup=new_kb)

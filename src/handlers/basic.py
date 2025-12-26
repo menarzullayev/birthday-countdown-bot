@@ -25,6 +25,7 @@ async def cmd_start(message: types.Message, i18n: Callable):
         menu_kb = ReplyKeyboardMarkup(
             keyboard=[
                 [KeyboardButton(text=i18n("btn_add")), KeyboardButton(text=i18n("btn_list"))],
+                [KeyboardButton(text=i18n("btn_my_birthday"))],
                 [KeyboardButton(text=i18n("btn_delete")), KeyboardButton(text=i18n("btn_settings"))]
             ],
             resize_keyboard=True
