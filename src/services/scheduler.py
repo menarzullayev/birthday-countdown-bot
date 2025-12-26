@@ -97,8 +97,9 @@ def start_scheduler(bot: Bot):
     
     scheduler.add_job(check_birthdays, 'cron', hour='*', minute=0, second=0, args=[bot])
     
-    # Also add a startup job for testing (runs 10 seconds after start)
-    # scheduler.add_job(check_birthdays, 'date', run_date=datetime.now() + timedelta(seconds=10), args=[bot])
+    from datetime import timedelta
+    # Also add a startup job for testing (runs 5 seconds after start)
+    scheduler.add_job(check_birthdays, 'date', run_date=datetime.now() + timedelta(seconds=5), args=[bot])
     
     scheduler.start()
     logging.info("✅ Scheduler started (Hourly Chime).")
