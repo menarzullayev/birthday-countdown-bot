@@ -1,5 +1,5 @@
 #!/bin/bash
-# Quick deployment script for srvr1.sammu.uz
+# Quick deployment script for your-server.example.com
 
 echo "🚀 Birthday Bot - Server Deployment Helper"
 echo "=========================================="
@@ -58,7 +58,7 @@ BOT_TOKEN=<your_bot_token>
 BOT_MODE=webhook
 
 # Webhook Configuration  
-WEBHOOK_HOST=https://bot.sammu.uz
+WEBHOOK_HOST=https://your-domain.com
 WEB_SERVER_PORT=8000
 
 # Production Settings

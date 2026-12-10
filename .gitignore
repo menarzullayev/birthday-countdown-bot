@@ -67,3 +67,6 @@ dmypy.json
 ssh_key_*
 id_rsa*
 !.env.example
+
+*.session
+*.session-journal

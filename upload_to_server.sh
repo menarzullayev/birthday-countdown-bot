@@ -1,2 +1,2 @@
 # Upload bot to server
-scp -P 9138 -i ~/.ssh/id_rsa -r birthdayCountdown/* www.sammu.uz@srvr1.sammu.uz:~/telegram-bot/
+scp -P 22 -i ~/.ssh/id_rsa -r birthdayCountdown/* deploy-user@your-server.example.com:~/telegram-bot/
